@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Street Rumble 1.0.6b</title>
+  <title>Street Rumble 1.0.6c</title>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -471,7 +471,7 @@
 </head>
 <body>
 
-<!-- Street Rumble v1.0.6b - text-area placeholder + fix slider keyboard issue -->
+<!-- Street Rumble v1.0.6c - text-area placeholder + fix slider keyboard issue (new fix) -->
 <div id="app-container">
   <h1>STREET RUMBLE</h1>
 
@@ -635,6 +635,10 @@
     const speedSlider = document.getElementById('speed-slider');
     const speedValue = document.getElementById('speed-value');
     const speedLabels = document.querySelectorAll('.speed-labels span');
+	
+	speedSlider.addEventListener('pointerdown', () => {
+      document.activeElement.blur();
+    });
 
     speedSlider.addEventListener('input', () => {
       selectedSpeed = Number(speedSlider.value);
