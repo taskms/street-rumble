@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Street Rumble 1.0.6</title>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-color: #12121e;
+      --panel-bg: #1e1e32;
+      --accent-yellow: #ffcc00;
+      --accent-red: #ff2a55;
+      --accent-blue: #00d2ff;
+      --text-color: #ffffff;
+      --dvh: 1vh; /* fallback for old WebViews */
+    }
+
+    @supports (height: 1dvh) {
+      :root { --dvh: 1dvh; }
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    body {
+      background-color: #050508;
+      color: var(--text-color);
+      font-family: 'Press Start 2P', monospace;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      height: calc(100 * var(--dvh));
+      width: 100%;
+      overflow: hidden;
+    }
+
+    /* Universal Smartphone Container */
+    #app-container {
+      width: 100%;
+      max-width: 450px;
+      height: 100vh;
+      height: calc(100 * var(--dvh));
+      background-color: var(--bg-color);
+      border-left: 1px solid #2a2a3e;
+      border-right: 1px solid #2a2a3e;
+      display: flex;
+      flex-direction: column;
+      padding-top: calc(clamp(10px, calc(2 * var(--dvh)), 20px) + env(safe-area-inset-top));
+      padding-bottom: calc(clamp(10px, calc(2 * var(--dvh)), 20px) + env(safe-area-inset-bottom));
+      padding-left: clamp(12px, 4vw, 20px);
+      padding-right: clamp(12px, 4vw, 20px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    h1 {
+      font-size: clamp(13px, 4.2vw, 18px);
+      text-align: center;
+      color: var(--accent-yellow);
+      text-shadow: 2px 2px 0px var(--accent-red);
+      margin-bottom: clamp(10px, calc(2 * var(--dvh)), 18px);
+      line-height: 1.4;
+      flex-shrink: 0;
+    }
+
+    .screen {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0; /* Prevents flex overflow on small screens */
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* --- SCREEN 1 : INPUT --- */
+    label {
+      font-size: clamp(8px, 2.5vw, 10px);
+      color: #aaa;
+      margin-bottom: 8px;
+      line-height: 1.5;
+      flex-shrink: 0;
+    }
+
+    textarea {
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+      background-color: var(--panel-bg);
+      border: 3px solid var(--accent-blue);
+      color: #fff;
+      font-family: 'Press Start 2P', monospace;
+      font-size: clamp(11px, 3.2vw, 14px);
+      padding: clamp(10px, 3vw, 14px);
+      line-height: 1.8;
+      resize: none;
+      outline: none;
+      margin-bottom: clamp(12px, calc(2.5 * var(--dvh)), 18px);
+      user-select: text;
+    }
+
+    .speed-control {
+      flex-shrink: 0;
+      background: var(--panel-bg);
+      border: 2px solid #45455f;
+      padding: clamp(9px, 2vw, 12px);
+      margin-bottom: clamp(12px, calc(2.5 * var(--dvh)), 18px);
+    }
+
+    .speed-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: clamp(8px, 2.4vw, 10px);
+      line-height: 1.5;
+    }
+
+    #speed-value { color: var(--accent-yellow); }
+
+    #speed-slider {
+      display: block;
+      width: 100%;
+      height: 24px;
+      margin: 0;
+      accent-color: var(--accent-yellow);
+      cursor: pointer;
+      touch-action: pan-x;
+    }
+
+    .speed-labels {
+      display: flex;
+      justify-content: space-between;
+      gap: 2px;
+      margin-top: 5px;
+      color: #888;
+      font-size: 8px;
+    }
+
+    .speed-labels span { text-align: center; }
+    .speed-labels span.active { color: var(--accent-yellow); }
+
+    .btn-arcade {
+      background-color: var(--accent-red);
+      color: #fff;
+      border: 3px solid #fff;
+      padding: clamp(12px, calc(2.2 * var(--dvh)), 18px);
+      font-family: 'Press Start 2P', monospace;
+      font-size: clamp(13px, 4vw, 16px);
+      cursor: pointer;
+      text-transform: uppercase;
+      box-shadow: 0 5px 0 #8a001c;
+      transition: transform 0.1s;
+      flex-shrink: 0;
+    }
+
+    .btn-arcade:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #8a001c;
+    }
+
+    /* --- SCREEN 2 : POOL ELIMINATION --- */
+    #pool-status {
+      text-align: center;
+      font-size: clamp(9px, 2.8vw, 12px);
+      color: var(--accent-blue);
+      margin-bottom: clamp(8px, calc(1.8 * var(--dvh)), 14px);
+      flex-shrink: 0;
+    }
+
+    #pool-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: clamp(6px, 2vw, 10px);
+      overflow-y: auto;
+      align-content: start;
+      padding-bottom: 8px;
+    }
+
+    .fighter-card {
+      background: var(--panel-bg);
+      border: 2px solid var(--accent-blue);
+      padding: clamp(8px, calc(1.8 * var(--dvh)), 12px) 6px;
+      font-size: clamp(8px, 2.6vw, 11px);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+
+    /*.fighter-card.highlight {
+      background: var(--accent-yellow);
+      color: #000;
+      transform: scale(1.03);
+    }*/
+	
+    .fighter-card.highlight {
+      background: var(--accent-yellow);
+      color: #000;
+      transform: none;
+      box-shadow: inset 0 0 0 2px var(--accent-blue);
+    }
+
+    .fighter-card.eliminated {
+      opacity: 0.25;
+      border-color: #444;
+      text-decoration: line-through;
+      transform: scale(0.96);
+    }
+
+    /* --- SCREEN 3 : FINAL ARENA --- */
+    .hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: clamp(6px, 2vw, 10px);
+      margin-bottom: clamp(8px, calc(1.5 * var(--dvh)), 12px);
+      flex-shrink: 0;
+    }
+
+    .player-hud {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .player-name {
+      font-size: clamp(8px, 2.5vw, 10px);
+      margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hp-bar-container {
+      width: 100%;
+      height: clamp(12px, calc(2 * var(--dvh)), 16px);
+      background: #440000;
+      border: 2px solid #fff;
+      display: flex;
+    }
+
+    .hp-bar {
+      height: 100%;
+      width: 100%;
+      flex: 0 0 auto;
+      background: var(--accent-yellow);
+      transition: width 0.2s ease-out;
+    }
+
+    .hp-bar.danger {
+      background: var(--accent-red);
+      animation: dangerBlink 0.6s infinite alternate;
+    }
+
+    @keyframes dangerBlink {
+      from { opacity: 1; }
+      to { opacity: 0.55; }
+    }
+
+    .p2-hud .player-name { text-align: right; }
+    /* Both health bars drain inward, toward the K.O. badge. */
+    .p1-hud .hp-bar-container { justify-content: flex-start; }
+    .p2-hud .hp-bar-container { justify-content: flex-end; }
+
+    .ko-badge {
+      background: var(--accent-red);
+      padding: 4px 6px;
+      font-size: clamp(8px, 2.5vw, 10px);
+      border: 2px solid #fff;
+      flex-shrink: 0;
+    }
+
+    /* Proportional Visual Arena */
+    #arena {
+      height: calc(32 * var(--dvh));
+      min-height: 150px;
+      max-height: 280px;
+      width: 100%;
+      background: linear-gradient(180deg, #1a103c 0%, #3b1d5e 72%, #222 72%, #111 100%);
+      border: 3px solid #fff;
+      position: relative;
+      overflow: hidden;
+      margin-bottom: clamp(10px, calc(2 * var(--dvh)), 16px);
+      flex-shrink: 0;
+      container-type: inline-size; /* Enables cqw units for exact relative movement */
+    }
+
+    /* Sprite fighters: transparent 64x64 or 128x128 PNGs */
+    .sprite {
+      height: 58%;
+      aspect-ratio: 1 / 1;
+      position: absolute;
+      bottom: 8%;
+      transition: transform 0.15s ease-out, filter 0.15s ease-out;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .sprite-image {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      image-rendering: pixelated;
+      -webkit-user-drag: none;
+    }
+
+    .sprite-fallback {
+      display: none;
+      font-size: clamp(22px, 7vw, 34px);
+    }
+
+    #p1-sprite { left: 8%; }
+    #p2-sprite { right: 8%; }
+
+    /* The red fighter faces left: mirror only the image, not its movement container. */
+    #p2-sprite .sprite-image,
+    #p2-sprite .sprite-fallback {
+      transform: scaleX(-1);
+    }
+
+    /* Relative Combat Move Animations (using Container Query Width 'cqw') */
+    .attack-p1 { transform: translateX(26vw) scale(1.08) !important; transform: translateX(28cqw) scale(1.08) !important; }
+    .attack-p2 { transform: translateX(-26vw) scale(1.08) !important; transform: translateX(-28cqw) scale(1.08) !important; }
+    .finisher-p1 { transform: translateX(29vw) scale(1.25) !important; transform: translateX(32cqw) scale(1.25) !important; filter: drop-shadow(0 0 12px var(--accent-yellow)); }
+    .finisher-p2 { transform: translateX(-29vw) scale(1.25) !important; transform: translateX(-32cqw) scale(1.25) !important; filter: drop-shadow(0 0 12px var(--accent-yellow)); }
+    
+    .hit-shake { animation: shake 0.2s; filter: brightness(2.5); }
+    
+    /* Arcade-style parry impact: a sharp pixel burst and flying energy sparks. */
+    .parry-shield::before {
+      content: "";
+      position: absolute;
+      z-index: 2;
+      left: 50%;
+      top: 46%;
+      width: 48%;
+      aspect-ratio: 1;
+      transform: translate(-50%, -50%) scale(0.35) rotate(0deg);
+      clip-path: polygon(50% 0%, 60% 31%, 88% 12%, 69% 40%, 100% 50%, 69% 60%, 88% 88%, 60% 69%, 50% 100%, 40% 69%, 12% 88%, 31% 60%, 0% 50%, 31% 40%, 12% 12%, 40% 31%);
+      background: radial-gradient(circle, #fff 0 10%, #a9f4ff 18%, #35bfff 42%, rgba(20, 130, 255, 0.08) 72%);
+      filter: drop-shadow(0 0 5px #42c8ff);
+      pointer-events: none;
+      animation: parryImpact 0.38s cubic-bezier(.15,.75,.25,1) both;
+    }
+
+    .parry-shield::after {
+      content: "";
+      position: absolute;
+      z-index: 3;
+      left: 50%;
+      top: 46%;
+      width: 5px;
+      height: 5px;
+      border-radius: 1px;
+      background: #e8fbff;
+      box-shadow:
+        -22px -17px 0 0 #48c8ff,
+        20px -20px 0 0 #8beaff,
+        -28px 8px 0 0 #21aaff,
+        27px 10px 0 0 #65d8ff,
+        -10px 27px 0 0 #8beaff,
+        12px 25px 0 0 #28b7ff;
+      pointer-events: none;
+      animation: parrySparks 0.38s ease-out both;
+    }
+
+    @keyframes parryImpact {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(0.25) rotate(-18deg); }
+      28% { opacity: 1; transform: translate(-50%, -50%) scale(1.12) rotate(8deg); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(1.45) rotate(24deg); }
+    }
+
+    @keyframes parrySparks {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(0.35); }
+      25% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(0.55); }
+    }
+
+    .ko-fall { opacity: 0.78; filter: grayscale(0.35); }
+    .finisher-flash { animation: finisherFlash 0.18s ease-in-out 3; }
+    @keyframes finisherFlash {
+      0%, 100% { filter: drop-shadow(0 0 5px var(--accent-yellow)) brightness(1); }
+      50% { filter: drop-shadow(0 0 22px #fff) brightness(2.2); }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-3vw); transform: translateX(-3cqw); }
+      75% { transform: translateX(3vw); transform: translateX(3cqw); }
+    }
+
+    /* Darken only the arena behind the final winner message. */
+    #arena::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.68);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 5;
+      transition: opacity 0.35s ease-in;
+    }
+
+    #arena.result-overlay-active::after {
+      opacity: 1;
+    }
+
+    /* Overlay FINISH HIM / WINNER */
+    #overlay-text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: clamp(16px, 5.5vw, 24px);
+      color: var(--accent-red);
+      text-shadow: 3px 3px 0 #000, -2px -2px 0 var(--accent-yellow);
+      text-align: center;
+      width: 90%;
+      overflow-wrap: anywhere;
+      display: none;
+      z-index: 10;
+      animation: pulse 0.4s infinite alternate;
+      white-space: pre-line;
+      line-height: 1.4;
+    }
+
+    @keyframes pulse {
+      from { transform: translate(-50%, -50%) scale(1); }
+      to { transform: translate(-50%, -50%) scale(1.12); }
+    }
+
+    /* Flexible Bottom Combat Log */
+    #combat-log {
+      flex: 1;
+      min-height: 0;
+      background: var(--panel-bg);
+      border: 2px solid #444;
+      padding: clamp(8px, 2.5vw, 12px);
+      font-size: clamp(8px, 2.5vw, 10px);
+      line-height: 1.7;
+      overflow-y: auto;
+      color: #ddd;
+      margin-bottom: clamp(8px, calc(1.8 * var(--dvh)), 14px);
+    }
+
+    .log-highlight { color: var(--accent-yellow); }
+    .log-parry { color: var(--accent-blue); }
+    .log-desperate { color: var(--accent-red); }
+    .log-finish { color: var(--accent-red); font-size: clamp(9px, 2.8vw, 12px); }
+
+    .btn-skip { margin-bottom: clamp(8px, calc(1.5 * var(--dvh)), 12px); }
+    #btn-restart { display: none; }
+  </style>
+</head>
+<body>
+
+<!-- Street Rumble v1.0.6 - skip logged in combat log -->
+<div id="app-container">
+  <h1>STREET RUMBLE</h1>
+
+  <!-- SCREEN 1 : INPUT -->
+  <div id="screen-input" class="screen active">
+    <label for="names-input">ENTER FIGHTERS (1 PER LINE):</label>
+    <textarea id="names-input">Ryu
+Ken
+Chun-Li
+Guile
+Blanka
+Zangief
+Dhalsim
+Vega</textarea>
+
+    <!--textarea id="names-input">FIGHTER-1
+FIGHTER-2
+FIGHTER-3
+FIGHTER-4
+FIGHTER-5
+FIGHTER-6
+FIGHTER-7
+FIGHTER-8
+FIGHTER-9
+FIGHTER-10
+FIGHTER-11
+FIGHTER-12
+FIGHTER-13
+FIGHTER-14
+FIGHTER-15
+FIGHTER-16
+FIGHTER-17
+FIGHTER-18
+FIGHTER-19
+FIGHTER-20
+FIGHTER-21
+FIGHTER-22
+FIGHTER-23
+FIGHTER-24
+FIGHTER-25
+FIGHTER-26
+FIGHTER-27
+FIGHTER-28
+FIGHTER-29</textarea-->
+
+    <div class="speed-control">
+      <div class="speed-heading">
+        <span>GAME SPEED:</span>
+        <span id="speed-value" aria-live="polite">NORMAL</span>
+      </div>
+      <input id="speed-slider" type="range" min="0" max="3" step="1" value="1"
+             aria-label="Game speed" aria-valuetext="NORMAL">
+      <div class="speed-labels" aria-hidden="true">
+        <span>SLOW</span><span class="active">NORMAL</span><span>FAST</span><span>INSANE</span>
+      </div>
+    </div>
+
+    <button class="btn-arcade" onclick="startTournament()">FIGHT!</button>
+  </div>
+
+  <!-- SCREEN 2 : POOL ELIMINATION -->
+  <div id="screen-pool" class="screen">
+    <div id="pool-status">ELIMINATIONS IN PROGRESS...</div>
+    <div id="pool-grid"></div>
+    <button id="btn-skip-pool" class="btn-arcade btn-skip" onclick="skipTournament()">SKIP</button>
+  </div>
+
+  <!-- SCREEN 3 : FINAL ARENA -->
+  <div id="screen-final" class="screen">
+    <div class="hud">
+      <div class="player-hud p1-hud">
+        <div class="player-name" id="p1-name">P1</div>
+        <div class="hp-bar-container"><div class="hp-bar" id="p1-hp"></div></div>
+      </div>
+      <div class="ko-badge">K.O.</div>
+      <div class="player-hud p2-hud">
+        <div class="player-name" id="p2-name">P2</div>
+        <div class="hp-bar-container"><div class="hp-bar" id="p2-hp"></div></div>
+      </div>
+    </div>
+
+    <div id="arena">
+      <div id="overlay-text">FINISH HIM!</div>
+      <div id="p1-sprite" class="sprite" aria-label="Blue fighter">
+        <img class="sprite-image" alt="Blue fighter" draggable="false">
+        <span class="sprite-fallback" aria-hidden="true">🥋</span>
+      </div>
+      <div id="p2-sprite" class="sprite" aria-label="Red fighter">
+        <img class="sprite-image" alt="Red fighter" draggable="false">
+        <span class="sprite-fallback" aria-hidden="true">🥊</span>
+      </div>
+    </div>
+
+    <div id="combat-log"></div>
+    <button id="btn-skip-final" class="btn-arcade btn-skip" onclick="skipTournament()">SKIP</button>
+    <button id="btn-restart" class="btn-arcade" onclick="resetApp()">NEW TOURNAMENT</button>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    function playBeep(freq, type, duration) {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }
+
+    let fighters = [];
+    let poolActiveIndices = [];
+    let poolInterval = null;
+    let poolTransitionTimeout = null;
+    let fightTimer = null;
+    let fightState = null;
+    let scheduledTimeouts = [];
+    let tournamentResultShown = false;
+
+    function scheduleTimeout(callback, delay) {
+      const id = setTimeout(() => {
+        scheduledTimeouts = scheduledTimeouts.filter(timerId => timerId !== id);
+        callback();
+      }, delay);
+      scheduledTimeouts.push(id);
+      return id;
+    }
+
+    function clearScheduledTimeouts() {
+      scheduledTimeouts.forEach(clearTimeout);
+      scheduledTimeouts = [];
+    }
+
+    // One preset controls both elimination pacing and combat animation timing.
+    const SPEED_PRESETS = [
+      { name: 'SLOW',   poolDuration: 8000, fightScale: 1.40 },
+      { name: 'NORMAL', poolDuration: 5000, fightScale: 1.15 },
+      { name: 'FAST',   poolDuration: 3500, fightScale: 0.90 },
+      { name: 'INSANE', poolDuration: 2000, fightScale: 0.70 }
+    ];
+    let selectedSpeed = 1; // NORMAL by default
+
+    // Sprite files are loaded relative to index.html. Keep the sprites/ folder beside this file.
+    const SPRITE_ROOT = 'sprites/';
+    const FIGHTER_SPRITES = {
+      p1: { folder: 'fighter_1', fallback: '🥋' },
+      p2: { folder: 'fighter_2', fallback: '🥊' }
+    };
+    const idleTimers = { p1: null, p2: null };
+
+    function setSpritePose(element, fighterKey, pose) {
+      const config = FIGHTER_SPRITES[fighterKey];
+      const img = element.querySelector('.sprite-image');
+      const fallback = element.querySelector('.sprite-fallback');
+      if (idleTimers[fighterKey]) {
+        clearInterval(idleTimers[fighterKey]);
+        idleTimers[fighterKey] = null;
+      }
+
+      element.dataset.pose = pose;
+      const showFrame = (frame) => {
+        img.onerror = () => {
+          img.style.display = 'none';
+          fallback.style.display = 'block';
+        };
+        img.onload = () => {
+          img.style.display = 'block';
+          fallback.style.display = 'none';
+        };
+        img.src = SPRITE_ROOT + config.folder + '/' + frame + '.png';
+      };
+
+      if (pose === 'idle') {
+        let frame = 1;
+        showFrame('idle_1');
+        idleTimers[fighterKey] = setInterval(() => {
+          if (element.dataset.pose !== 'idle') return;
+          frame = frame === 1 ? 2 : 1;
+          showFrame('idle_' + frame);
+        }, 300);
+      } else {
+        showFrame(pose);
+      }
+    }
+
+    function setBothFightersIdle() {
+      setSpritePose(document.getElementById('p1-sprite'), 'p1', 'idle');
+      setSpritePose(document.getElementById('p2-sprite'), 'p2', 'idle');
+    }
+
+    const speedSlider = document.getElementById('speed-slider');
+    const speedValue = document.getElementById('speed-value');
+    const speedLabels = document.querySelectorAll('.speed-labels span');
+
+    speedSlider.addEventListener('input', () => {
+      selectedSpeed = Number(speedSlider.value);
+      const preset = SPEED_PRESETS[selectedSpeed];
+      speedValue.textContent = preset.name;
+      speedSlider.setAttribute('aria-valuetext', preset.name);
+      speedLabels.forEach((label, index) => label.classList.toggle('active', index === selectedSpeed));
+    });
+
+    function switchScreen(screenId) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(screenId).classList.add('active');
+    }
+
+    // --- SCREEN 1 -> 2 ---
+    window.startTournament = function() {
+      const raw = document.getElementById('names-input').value;
+      fighters = raw.split('\n').map(n => n.trim()).filter(n => n.length > 0);
+
+      if (fighters.length < 2) {
+        alert("You need at least 2 fighters!");
+        return;
+      }
+
+      playBeep(440, 'square', 0.15);
+      setTimeout(() => playBeep(660, 'square', 0.3), 150);
+
+      switchScreen('screen-pool');
+      runPoolElimination();
+    };
+
+    // --- SCREEN 2 : POOL ELIMINATION ---
+    function runPoolElimination() {
+      const grid = document.getElementById('pool-grid');
+      grid.innerHTML = '';
+      document.getElementById('pool-status').textContent = 'ELIMINATIONS IN PROGRESS...';
+      document.getElementById('btn-skip-pool').style.display = 'block';
+      poolActiveIndices = fighters.map((_, i) => i);
+
+      fighters.forEach((name, idx) => {
+        const card = document.createElement('div');
+        card.className = 'fighter-card';
+        card.id = 'card-' + idx;
+        card.textContent = name;
+        grid.appendChild(card);
+      });
+
+      const totalToEliminate = fighters.length - 2;
+      if (totalToEliminate <= 0) {
+        document.getElementById('pool-status').textContent = 'FINAL MATCH!';
+        document.querySelectorAll('.fighter-card').forEach(c => c.classList.add('highlight'));
+        poolTransitionTimeout = scheduleTimeout(() => startFinal(fighters[0], fighters[1]), 800);
+        return;
+      }
+
+      const poolDuration = SPEED_PRESETS[selectedSpeed].poolDuration;
+      const stepDelay = Math.max(50, poolDuration / totalToEliminate);
+
+      poolInterval = setInterval(() => {
+        document.querySelectorAll('.fighter-card').forEach(c => c.classList.remove('highlight'));
+        const randPos = Math.floor(Math.random() * poolActiveIndices.length);
+        const targetIdx = poolActiveIndices[randPos];
+        const card = document.getElementById('card-' + targetIdx);
+
+        card.classList.add('eliminated');
+        playBeep(150, 'sawtooth', 0.1);
+        poolActiveIndices.splice(randPos, 1);
+        document.getElementById('pool-status').textContent = 'SURVIVORS: ' + poolActiveIndices.length;
+
+        if (poolActiveIndices.length === 2) {
+          clearInterval(poolInterval);
+          poolInterval = null;
+          const idx1 = poolActiveIndices[0];
+          const idx2 = poolActiveIndices[1];
+          const f1 = fighters[idx1];
+          const f2 = fighters[idx2];
+
+          document.getElementById('pool-status').textContent = 'FINAL MATCH!';
+          document.getElementById('card-' + idx1).classList.add('highlight');
+          document.getElementById('card-' + idx2).classList.add('highlight');
+          playBeep(523, 'square', 0.4);
+          poolTransitionTimeout = scheduleTimeout(() => startFinal(f1, f2), 1500);
+        }
+      }, stepDelay);
+    }
+
+    // SKIP is available during the pool and the final fight. It resolves the
+    // remaining game logic immediately, then renders the same final result.
+    window.skipTournament = function() {
+      if (tournamentResultShown) return;
+      const poolScreen = document.getElementById('screen-pool');
+      const finalScreen = document.getElementById('screen-final');
+
+      if (poolScreen.classList.contains('active')) {
+        if (poolInterval) clearInterval(poolInterval);
+        poolInterval = null;
+        if (poolTransitionTimeout) clearTimeout(poolTransitionTimeout);
+        poolTransitionTimeout = null;
+
+        // Finish the remaining random eliminations without playing their animations.
+        while (poolActiveIndices.length > 2) {
+          const randPos = Math.floor(Math.random() * poolActiveIndices.length);
+          const eliminatedIdx = poolActiveIndices.splice(randPos, 1)[0];
+          const card = document.getElementById('card-' + eliminatedIdx);
+          if (card) card.classList.add('eliminated');
+        }
+        document.querySelectorAll('.fighter-card').forEach(c => c.classList.remove('highlight'));
+        poolActiveIndices.forEach(idx => {
+          const card = document.getElementById('card-' + idx);
+          if (card) card.classList.add('highlight');
+        });
+        document.getElementById('pool-status').textContent = 'FINAL MATCH!';
+        const finalists = poolActiveIndices.map(idx => fighters[idx]);
+        startFinal(finalists[0], finalists[1], true);
+        return;
+      }
+
+      if (finalScreen.classList.contains('active')) {
+        finishFightImmediately();
+      }
+    };
+
+    // --- SCREEN 3 : FINAL FIGHT ---
+    // --- LIVE FIGHT ENGINE ----------------------------------------------
+    // No winner is chosen in advance and nothing is tilted towards the fighter who is
+    // ahead or behind. Rules (identical for both fighters, so 50 % / 50 %):
+    //  - ROUNDS: in every round each fighter acts once, in a random order.
+    //  - Each action is a PUNCH or gets PARRIED (same odds for everyone).
+    //  - Damage grows round after round (fatigue), so fights always end.
+    //  - DESPERATION: a fighter in the danger zone (own HP low) has a chance to land a
+    //    much heavier punch. It is visible (red HP bar + log), like in real fighting games.
+    const FINISH_HP = 8;           // the loser is left on this HP -> "FINISH HIM!"
+    const KO_ZONE_HP = 14;         // a punch leaving <= this HP becomes the finishing blow
+    const DMG_MIN = 12;
+    const DMG_MAX = 26;
+    const DMG_FLOOR = 6;
+    const RAGE_PER_ROUND = 0.05;   // fatigue: +5 % damage per round
+    const PARRY_CHANCE = 0.22;
+
+    const DANGER_HP = 40;          // HP bar turns red at or below this value
+    const DESPERATION_CHANCE = 0.4; // chance per punch while in danger
+    const DESPERATION_MULT = 2.3;
+
+    const randInt = (min, max) => min + Math.floor(Math.random() * (max - min + 1));
+
+    // roundState = { firstIsP1 } is kept by the caller between calls.
+    function rollExchange(hp1, hp2, step, roundState) {
+      if (step % 2 === 0) roundState.firstIsP1 = Math.random() < 0.5; // new round: random order
+      const attackerIsP1 = step % 2 === 0 ? roundState.firstIsP1 : !roundState.firstIsP1;
+      const round = Math.floor(step / 2);
+
+      if (step > 0 && Math.random() < PARRY_CHANCE) {
+        return { attackerIsP1, type: 'PARRY', dmg: 0, finishing: false, desperate: false };
+      }
+
+      let dmg = randInt(DMG_MIN, DMG_MAX) * (1 + RAGE_PER_ROUND * round);
+      const attackerHp = attackerIsP1 ? hp1 : hp2;
+      const desperate = attackerHp <= DANGER_HP && Math.random() < DESPERATION_CHANCE;
+      if (desperate) dmg *= DESPERATION_MULT;
+      dmg = Math.max(DMG_FLOOR, Math.round(dmg));
+
+      const targetHp = attackerIsP1 ? hp2 : hp1;
+      let finishing = false;
+      if (targetHp - dmg <= KO_ZONE_HP) {
+        dmg = targetHp - FINISH_HP; // exact damage, so the log always matches the HP bar
+        finishing = true;
+      }
+      return { attackerIsP1, type: 'PUNCH', dmg, finishing, desperate };
+    }
+
+    function startFinal(p1Name, p2Name, skipImmediately = false) {
+      // Random side for each finalist (pool order is otherwise always the list order).
+      if (Math.random() < 0.5) [p1Name, p2Name] = [p2Name, p1Name];
+      switchScreen('screen-final');
+      document.getElementById('p1-name').textContent = p1Name;
+      document.getElementById('p2-name').textContent = p2Name;
+      document.getElementById('p1-hp').style.width = '100%';
+      document.getElementById('p2-hp').style.width = '100%';
+      document.getElementById('p1-hp').classList.remove('danger');
+      document.getElementById('p2-hp').classList.remove('danger');
+      document.getElementById('combat-log').innerHTML = '';
+      document.getElementById('overlay-text').style.display = 'none';
+      document.getElementById('arena').classList.remove('result-overlay-active');
+      document.getElementById('btn-restart').style.display = 'none';
+      document.getElementById('btn-skip-final').style.display = 'block';
+      document.getElementById('btn-skip-pool').style.display = 'none';
+      tournamentResultShown = false;
+
+      const p1Sprite = document.getElementById('p1-sprite');
+      const p2Sprite = document.getElementById('p2-sprite');
+      p1Sprite.className = 'sprite';
+      p2Sprite.className = 'sprite';
+      p1Sprite.dataset.pose = '';
+      p2Sprite.dataset.pose = '';
+      setBothFightersIdle();
+
+      fightState = {
+        p1Name, p2Name, hp1: 100, hp2: 100, step: 0,
+        roundState: { firstIsP1: true }, p1Wins: null,
+        fightScale: SPEED_PRESETS[selectedSpeed].fightScale
+      };
+      addLog('ROUND 1... FIGHT!', 'log-highlight');
+
+      if (skipImmediately) {
+        finishFightImmediately();
+        return;
+      }
+
+      fightTimer = setInterval(() => {
+        if (!fightState || fightState.p1Wins !== null) {
+          if (fightTimer) clearInterval(fightTimer);
+          fightTimer = null;
+          return;
+        }
+        const state = fightState;
+        const action = rollExchange(state.hp1, state.hp2, state.step, state.roundState);
+        state.step++;
+        executeMove(action.attackerIsP1, action.type, action.dmg, state.p1Name, state.p2Name, state.fightScale, action.desperate);
+
+        if (action.type === 'PUNCH') {
+          if (action.attackerIsP1) state.hp2 -= action.dmg;
+          else state.hp1 -= action.dmg;
+          updateHealthBars(state.hp1, state.hp2);
+          if (action.finishing) state.p1Wins = action.attackerIsP1;
+        }
+
+        if (state.p1Wins !== null) {
+          clearInterval(fightTimer);
+          fightTimer = null;
+          scheduleTimeout(() => {
+            if (!tournamentResultShown) triggerFinisher(state.p1Wins, state.p1Wins ? state.p1Name : state.p2Name);
+          }, 950 * state.fightScale);
+        }
+      }, 950 * fightState.fightScale);
+    }
+
+    function updateHealthBars(hp1, hp2) {
+      const p1Bar = document.getElementById('p1-hp');
+      const p2Bar = document.getElementById('p2-hp');
+      p1Bar.style.width = Math.max(0, hp1) + '%';
+      p2Bar.style.width = Math.max(0, hp2) + '%';
+      p1Bar.classList.toggle('danger', hp1 <= DANGER_HP);
+      p2Bar.classList.toggle('danger', hp2 <= DANGER_HP);
+    }
+
+    function finishFightImmediately() {
+      if (!fightState || tournamentResultShown) return;
+      if (fightTimer) clearInterval(fightTimer);
+      fightTimer = null;
+      clearScheduledTimeouts();
+
+      const state = fightState;
+      addLog('*** COMBAT SKIPPED ***', 'log-highlight');
+      // If the finishing blow has already been rolled, preserve that winner.
+      // Otherwise, continue the exact same exchange rules without visual delays.
+      while (state.p1Wins === null) {
+        const action = rollExchange(state.hp1, state.hp2, state.step, state.roundState);
+        state.step++;
+        if (action.type === 'PUNCH') {
+          if (action.attackerIsP1) state.hp2 -= action.dmg;
+          else state.hp1 -= action.dmg;
+          if (action.finishing) state.p1Wins = action.attackerIsP1;
+        }
+      }
+      showInstantResult(state.p1Wins);
+    }
+
+    function showInstantResult(p1Wins) {
+      if (!fightState || tournamentResultShown) return;
+      tournamentResultShown = true;
+      if (fightTimer) clearInterval(fightTimer);
+      fightTimer = null;
+      clearScheduledTimeouts();
+      Object.values(idleTimers).forEach(timer => { if (timer) clearInterval(timer); });
+      idleTimers.p1 = null;
+      idleTimers.p2 = null;
+
+      const state = fightState;
+      const winnerKey = p1Wins ? 'p1' : 'p2';
+      const loserKey = p1Wins ? 'p2' : 'p1';
+      const winnerName = p1Wins ? state.p1Name : state.p2Name;
+      const winnerHp = p1Wins ? state.hp1 : state.hp2;
+      const winnerSprite = document.getElementById(winnerKey + '-sprite');
+      const loserSprite = document.getElementById(loserKey + '-sprite');
+
+      document.getElementById('p1-sprite').className = 'sprite';
+      document.getElementById('p2-sprite').className = 'sprite';
+      setSpritePose(winnerSprite, winnerKey, 'idle');
+      setSpritePose(loserSprite, loserKey, 'ko');
+      loserSprite.classList.add('ko-fall');
+
+      if (p1Wins) updateHealthBars(winnerHp, 0);
+      else updateHealthBars(0, winnerHp);
+
+      const overlay = document.getElementById('overlay-text');
+      const shownName = winnerName.length > 24 ? winnerName.slice(0, 21) + '...' : winnerName;
+      const longest = Math.max(5, ...shownName.split(/\s+/).map(w => w.length));
+      overlay.style.fontSize = 'min(clamp(16px, 5.5vw, 24px), ' + (78 / longest).toFixed(2) + 'cqw)';
+      overlay.textContent = shownName + '\nWINS!';
+      overlay.style.textShadow = '3px 3px 0 #000, -2px -2px 0 var(--accent-red)';
+      overlay.style.color = 'var(--accent-yellow)';
+      overlay.style.display = 'block';
+      document.getElementById('arena').classList.add('result-overlay-active');
+      addLog('> ' + winnerName + ': WINS! K.O.!', 'log-highlight');
+      document.getElementById('btn-skip-final').style.display = 'none';
+      document.getElementById('btn-restart').style.display = 'block';
+    }
+
+    function executeMove(isP1Attacker, moveType, dmg, p1Name, p2Name, timingScale, desperate = false) {
+      const attacker = document.getElementById(isP1Attacker ? 'p1-sprite' : 'p2-sprite');
+      const defender = document.getElementById(isP1Attacker ? 'p2-sprite' : 'p1-sprite');
+      const attName = isP1Attacker ? p1Name : p2Name;
+      const defName = isP1Attacker ? p2Name : p1Name;
+      const attackerKey = isP1Attacker ? 'p1' : 'p2';
+      const defenderKey = isP1Attacker ? 'p2' : 'p1';
+
+      attacker.classList.add(isP1Attacker ? 'attack-p1' : 'attack-p2');
+
+      if (moveType === 'PUNCH') {
+        setSpritePose(attacker, attackerKey, 'punch');
+        setSpritePose(defender, defenderKey, 'hit');
+        playBeep(120, 'sawtooth', 0.15);
+        if (desperate) playBeep(70, 'square', 0.3);
+        scheduleTimeout(() => {
+          defender.classList.add('hit-shake');
+          addLog('> ' + attName + ': PUNCH! (-' + dmg + '%)' + (desperate ? ' DESPERATION!' : ''), desperate ? 'log-desperate' : '');
+        }, 100 * timingScale);
+
+        scheduleTimeout(() => {
+          attacker.classList.remove('attack-p1', 'attack-p2');
+          defender.classList.remove('hit-shake');
+          setSpritePose(attacker, attackerKey, 'idle');
+          setSpritePose(defender, defenderKey, 'idle');
+        }, 350 * timingScale);
+
+      } else if (moveType === 'PARRY') {
+        setSpritePose(attacker, attackerKey, 'punch');
+        setSpritePose(defender, defenderKey, 'parry');
+        playBeep(880, 'triangle', 0.15);
+        scheduleTimeout(() => {
+          defender.classList.add('parry-shield');
+          addLog('> ' + defName + ': PARRY! (0 DMG)', 'log-parry');
+        }, 80 * timingScale);
+
+        scheduleTimeout(() => {
+          attacker.classList.remove('attack-p1', 'attack-p2');
+          defender.classList.remove('parry-shield');
+          setSpritePose(attacker, attackerKey, 'idle');
+          setSpritePose(defender, defenderKey, 'idle');
+        }, 450 * timingScale);
+      }
+    }
+
+    function triggerFinisher(p1Wins, winnerName) {
+      if (tournamentResultShown) return;
+      const overlay = document.getElementById('overlay-text');
+      overlay.style.fontSize = '';
+      overlay.textContent = 'FINISH HIM!';
+	  overlay.style.textShadow = '3px 3px 0 #000, -2px -2px 0 var(--text-color)';
+      overlay.style.color = 'var(--accent-red)';
+      overlay.style.display = 'block';
+      addLog('*** FINISH HIM! ***', 'log-finish');
+      playBeep(110, 'square', 0.6);
+
+      scheduleTimeout(() => {
+        overlay.style.display = 'none';
+        const attacker = document.getElementById(p1Wins ? 'p1-sprite' : 'p2-sprite');
+        const defender = document.getElementById(p1Wins ? 'p2-sprite' : 'p1-sprite');
+
+        const attackerKey = p1Wins ? 'p1' : 'p2';
+        const defenderKey = p1Wins ? 'p2' : 'p1';
+        setSpritePose(attacker, attackerKey, 'finisher');
+        setSpritePose(defender, defenderKey, 'hit');
+        attacker.classList.add(p1Wins ? 'finisher-p1' : 'finisher-p2', 'finisher-flash');
+        playBeep(65, 'sawtooth', 0.45);
+
+        scheduleTimeout(() => {
+          document.getElementById(p1Wins ? 'p2-hp' : 'p1-hp').style.width = '0%';
+          setSpritePose(defender, defenderKey, 'ko');
+          defender.classList.add('ko-fall');
+          attacker.classList.remove('finisher-p1');
+          attacker.classList.remove('finisher-p2');
+
+          const shownName = winnerName.length > 24 ? winnerName.slice(0, 21) + '...' : winnerName;
+          const longest = Math.max(5, ...shownName.split(/\s+/).map(w => w.length));
+          overlay.style.fontSize = 'min(clamp(16px, 5.5vw, 24px), ' + (78 / longest).toFixed(2) + 'cqw)';
+          overlay.textContent = shownName + '\nWINS!';
+		  overlay.style.textShadow = '3px 3px 0 #000, -2px -2px 0 var(--accent-red)';
+          overlay.style.color = 'var(--accent-yellow)';
+          document.getElementById('arena').classList.add('result-overlay-active');
+          overlay.style.display = 'block';
+
+          addLog('> ' + winnerName + ': FINISHER! K.O.!', 'log-highlight');
+          document.getElementById('btn-skip-final').style.display = 'none';
+          tournamentResultShown = true;
+          document.getElementById('btn-restart').style.display = 'block';
+        }, 250);
+      }, 1500);
+    }
+
+    function addLog(text, className = '') {
+      const log = document.getElementById('combat-log');
+      const line = document.createElement('div');
+      if (className) line.className = className;
+      line.textContent = text;
+      log.appendChild(line);
+      log.scrollTop = log.scrollHeight;
+    }
+
+    window.resetApp = function() {
+      if (poolInterval) clearInterval(poolInterval);
+      if (poolTransitionTimeout) clearTimeout(poolTransitionTimeout);
+      if (fightTimer) clearInterval(fightTimer);
+      poolInterval = null;
+      poolTransitionTimeout = null;
+      fightTimer = null;
+      clearScheduledTimeouts();
+      Object.values(idleTimers).forEach(timer => { if (timer) clearInterval(timer); });
+      idleTimers.p1 = null;
+      idleTimers.p2 = null;
+      fightState = null;
+      poolActiveIndices = [];
+      tournamentResultShown = false;
+      document.getElementById('btn-skip-pool').style.display = 'block';
+      document.getElementById('btn-skip-final').style.display = 'block';
+      document.getElementById('btn-restart').style.display = 'none';
+      switchScreen('screen-input');
+    };
+  });
+</script>
+
+</body>
+</html>
