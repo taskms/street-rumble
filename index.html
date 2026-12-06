@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Street Rumble 1.0.6</title>
+  <title>Street Rumble 1.0.6b</title>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -135,7 +135,7 @@
       margin: 0;
       accent-color: var(--accent-yellow);
       cursor: pointer;
-      touch-action: pan-x;
+      touch-action: pan-x; /* pan-x */
     }
 
     .speed-labels {
@@ -471,51 +471,14 @@
 </head>
 <body>
 
-<!-- Street Rumble v1.0.6 - skip logged in combat log -->
+<!-- Street Rumble v1.0.6b - text-area placeholder + fix slider keyboard issue -->
 <div id="app-container">
   <h1>STREET RUMBLE</h1>
 
   <!-- SCREEN 1 : INPUT -->
   <div id="screen-input" class="screen active">
     <label for="names-input">ENTER FIGHTERS (1 PER LINE):</label>
-    <textarea id="names-input">Ryu
-Ken
-Chun-Li
-Guile
-Blanka
-Zangief
-Dhalsim
-Vega</textarea>
-
-    <!--textarea id="names-input">FIGHTER-1
-FIGHTER-2
-FIGHTER-3
-FIGHTER-4
-FIGHTER-5
-FIGHTER-6
-FIGHTER-7
-FIGHTER-8
-FIGHTER-9
-FIGHTER-10
-FIGHTER-11
-FIGHTER-12
-FIGHTER-13
-FIGHTER-14
-FIGHTER-15
-FIGHTER-16
-FIGHTER-17
-FIGHTER-18
-FIGHTER-19
-FIGHTER-20
-FIGHTER-21
-FIGHTER-22
-FIGHTER-23
-FIGHTER-24
-FIGHTER-25
-FIGHTER-26
-FIGHTER-27
-FIGHTER-28
-FIGHTER-29</textarea-->
+    <textarea id="names-input" placeholder="Ryu&#10;Ken&#10;Chun-Li&#10;Guile&#10;Blanka&#10;Zangief&#10;Dhalsim&#10;Vega"></textarea>
 
     <div class="speed-control">
       <div class="speed-heading">
